@@ -163,6 +163,7 @@
             padding: 24px 16px;
             background: linear-gradient(160deg, #ffffff 0%, #fff2f6 55%, #ffe1e9 100%);
             height: 100%;
+            width: 100%;
             flex-direction: column;
             justify-content: center;
             align-items: center;
@@ -198,6 +199,8 @@
         }
 
         .puzzle-board {
+            width: 100%;
+            aspect-ratio: 16 / 9;
             display: grid;
             grid-template-columns: repeat(3, 1fr);
             grid-template-rows: repeat(3, 1fr);
@@ -219,7 +222,9 @@
         .puzzle-piece {
             width: 100%;
             height: 100%;
+            background-color: #ffe8ef;
             background-repeat: no-repeat;
+            background-size: 300% 300%;
             cursor: grab;
             transition: transform 0.15s ease, opacity 0.15s ease, border-radius 0.3s ease;
             border-radius: 8px;
@@ -456,12 +461,9 @@
 
     const BOARD_SIZE = 3;
     const TOTAL_PIECES = BOARD_SIZE * BOARD_SIZE;
-    const RATIO_W = 16;
-    const RATIO_H = 9;
     const IMAGE_SRC = 'photo1.jpg';
 
     let board = document.getElementById('board');
-    let boardWrapper = document.getElementById('board-wrapper');
     let currentPositions = [];
     let draggedIndex = null;
     let isGameFinished = false;
@@ -517,7 +519,7 @@
         if (enteredPin === PASSCODE) {
             document.getElementById('lock-page').style.display = 'none';
             document.getElementById('game-page').style.display = 'flex';
-            initPuzzle();
+            requestAnimationFrame(() => initPuzzle());
         } else {
             const pinArea = document.getElementById('pinArea');
             const msg = document.getElementById('pinMessage');
@@ -537,26 +539,6 @@
 
     // ----- Puzzle Logic (16:9 Aspect Ratio) -----
     function initPuzzle() {
-        if (document.getElementById('game-page').style.display === 'none') return;
-
-        let maxW = boardWrapper.clientWidth - 10;
-        let maxH = boardWrapper.clientHeight - 10;
-
-        let finalW = maxW;
-        let finalH = finalW * (RATIO_H / RATIO_W);
-
-        if (finalH > maxH) {
-            finalH = maxH;
-            finalW = finalH * (RATIO_W / RATIO_H);
-        }
-
-        board.style.width = `${finalW}px`;
-        board.style.height = `${finalH}px`;
-
-        setupBoard(finalW, finalH);
-    }
-
-    function setupBoard(boardWidth, boardHeight) {
         board.innerHTML = '';
         board.classList.remove('completed');
         isGameFinished = false;
@@ -567,13 +549,14 @@
             currentPositions.sort(() => Math.random() - 0.5);
         } while (isComplete());
 
-        renderBoard(boardWidth, boardHeight);
+        renderBoard();
     }
 
-    function renderBoard(boardWidth, boardHeight) {
+    function renderBoard() {
         board.innerHTML = '';
-        let pieceWidth = boardWidth / BOARD_SIZE;
-        let pieceHeight = boardHeight / BOARD_SIZE;
+        let rect = board.getBoundingClientRect();
+        let pWidth = rect.width / BOARD_SIZE;
+        let pHeight = rect.height / BOARD_SIZE;
 
         currentPositions.forEach((correctIndex, slotIndex) => {
             let piece = document.createElement('div');
@@ -584,12 +567,15 @@
             let row = Math.floor(correctIndex / BOARD_SIZE);
             let col = correctIndex % BOARD_SIZE;
 
+            let posX = col === 0 ? '0%' : col === 1 ? '50%' : '100%';
+            let posY = row === 0 ? '0%' : row === 1 ? '50%' : '100%';
+
             piece.style.backgroundImage = `url('${IMAGE_SRC}')`;
-            piece.style.backgroundSize = `${boardWidth}px ${boardHeight}px`;
-            piece.style.backgroundPosition = `-${col * pieceWidth}px -${row * pieceHeight}px`;
+            piece.style.backgroundSize = '300% 300%';
+            piece.style.backgroundPosition = `${posX} ${posY}`;
 
             if (!isGameFinished) {
-                addDragAndTouchEvents(piece, pieceWidth, pieceHeight);
+                addDragAndTouchEvents(piece, pWidth, pHeight);
             }
 
             board.appendChild(piece);
@@ -629,17 +615,21 @@
             startMusic();
             draggedIndex = parseInt(this.dataset.slotIndex);
 
+            let rect = board.getBoundingClientRect();
+            let curW = rect.width / BOARD_SIZE;
+            let curH = rect.height / BOARD_SIZE;
+
             let touch = e.touches[0];
             touchClone = piece.cloneNode(true);
             touchClone.style.position = 'fixed';
-            touchClone.style.width = `${pWidth}px`;
-            touchClone.style.height = `${pHeight}px`;
+            touchClone.style.width = `${curW}px`;
+            touchClone.style.height = `${curH}px`;
             touchClone.style.zIndex = '1000';
             touchClone.style.pointerEvents = 'none';
             touchClone.style.opacity = '0.9';
             touchClone.style.boxShadow = '0 8px 16px rgba(216, 27, 96, 0.25)';
-            touchClone.style.left = (touch.clientX - (pWidth / 2)) + 'px';
-            touchClone.style.top = (touch.clientY - (pHeight / 2)) + 'px';
+            touchClone.style.left = (touch.clientX - (curW / 2)) + 'px';
+            touchClone.style.top = (touch.clientY - (curH / 2)) + 'px';
 
             document.body.appendChild(touchClone);
             piece.style.opacity = '0.3';
@@ -648,9 +638,12 @@
         piece.addEventListener('touchmove', function (e) {
             if (!touchClone || isGameFinished) return;
             e.preventDefault();
+            let rect = board.getBoundingClientRect();
+            let curW = rect.width / BOARD_SIZE;
+            let curH = rect.height / BOARD_SIZE;
             let touch = e.touches[0];
-            touchClone.style.left = (touch.clientX - (pWidth / 2)) + 'px';
-            touchClone.style.top = (touch.clientY - (pHeight / 2)) + 'px';
+            touchClone.style.left = (touch.clientX - (curW / 2)) + 'px';
+            touchClone.style.top = (touch.clientY - (curH / 2)) + 'px';
         }, { passive: false });
 
         piece.addEventListener('touchend', function (e) {
@@ -681,19 +674,16 @@
         currentPositions[index1] = currentPositions[index2];
         currentPositions[index2] = temp;
 
-        let boardWidth = board.clientWidth;
-        let boardHeight = board.clientHeight;
-
         if (isComplete()) {
             isGameFinished = true;
             board.classList.add('completed');
-            renderBoard(boardWidth, boardHeight);
+            renderBoard();
 
             setTimeout(() => {
                 document.getElementById('successModal').style.display = 'flex';
             }, 1200);
         } else {
-            renderBoard(boardWidth, boardHeight);
+            renderBoard();
         }
     }
 
@@ -726,8 +716,6 @@
         wishPage.style.display = 'block';
         createFloatingEmojis();
     }
-
-    window.onresize = initPuzzle;
 </script>
 
 </body>
