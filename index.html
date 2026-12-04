@@ -52,16 +52,16 @@
             background: linear-gradient(160deg, #ffffff 0%, #fff5f7 55%, #ffe1e9 100%);
             display: flex;
             flex-direction: column;
-            justify-content: space-between;
+            justify-content: center;
             align-items: center;
-            padding: 44px 24px 36px;
+            gap: 28px;
+            padding: 32px 24px;
             position: relative;
             z-index: 10;
         }
 
         .lock-header {
             text-align: center;
-            margin-top: 16px;
         }
 
         .lock-header h1 {
@@ -74,18 +74,18 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 14px;
+            gap: 10px;
         }
 
         .pin-dots {
             display: flex;
-            gap: 14px;
+            gap: 11px;
             justify-content: center;
         }
 
         .pin-dot {
-            width: 16px;
-            height: 16px;
+            width: 15px;
+            height: 15px;
             border-radius: 50%;
             border: 2px solid var(--accent);
             background: #ffffff;
@@ -99,7 +99,7 @@
         }
 
         .pin-message {
-            min-height: 22px;
+            min-height: 20px;
             font-size: 13px;
             font-weight: 600;
             color: var(--text-pink);
@@ -120,20 +120,19 @@
 
         .keypad {
             display: grid;
-            grid-template-columns: repeat(3, 72px);
-            gap: 18px 22px;
+            grid-template-columns: repeat(3, 68px);
+            gap: 12px 14px;
             justify-content: center;
-            margin-bottom: 10px;
         }
 
         .key-btn {
-            width: 72px;
-            height: 72px;
+            width: 68px;
+            height: 68px;
             border-radius: 50%;
             border: 1.5px solid var(--pastel-pink);
             background: #ffffff;
             color: var(--text-pink);
-            font-size: 24px;
+            font-size: 23px;
             font-weight: 700;
             display: flex;
             align-items: center;
@@ -153,7 +152,7 @@
 
         .key-btn.ghost {
             background: rgba(255, 255, 255, 0.65);
-            font-size: 15px;
+            font-size: 14px;
             font-weight: 600;
             color: #8c6673;
         }
@@ -394,7 +393,7 @@
                 <span class="pin-dot"></span>
                 <span class="pin-dot"></span>
             </div>
-            <div class="pin-message" id="pinMessage">Enter 6-digit code</div>
+            <div class="pin-message" id="pinMessage"></div>
         </div>
 
         <div class="keypad">
@@ -496,7 +495,7 @@
         if (enteredPin.length >= 6) return;
         enteredPin += num;
         updatePinDots();
-        document.getElementById('pinMessage').textContent = 'Enter 6-digit code';
+        document.getElementById('pinMessage').textContent = '';
 
         if (enteredPin.length === 6) {
             setTimeout(verifyPin, 140);
@@ -512,7 +511,7 @@
     function clearPin() {
         enteredPin = '';
         updatePinDots();
-        document.getElementById('pinMessage').textContent = 'Enter 6-digit code';
+        document.getElementById('pinMessage').textContent = '';
     }
 
     function verifyPin() {
